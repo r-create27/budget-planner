@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Keystone Budget</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-mark">K</span>
+      <span class="logo-text">Keystone</span>
+    </div>
+    <ul class="nav-links">
+      <li class="nav-item active" data-page="planner">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Planner</span>
+      </li>
+      <li class="nav-item" data-page="charts">
+        <svg viewBox="0 0 24 24"><path d="M11 2v20c-5.07-.5-9-4.79-9-10s3.93-9.5 9-10zm2.03 0v8.99H22c-.47-4.74-4.24-8.52-8.97-8.99zm0 11.01V22c4.74-.47 8.5-4.25 8.97-8.99h-8.97z"/></svg>
+        <span>Charts</span>
+      </li>
+      <li class="nav-item" data-page="history">
+        <svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v3l4-4-4-4v3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        <span>History</span>
+      </li>
+    </ul>
+    <div class="sidebar-footer">
+      <div class="qc-badge">QC Tax Rates Applied</div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+
+    <!-- PLANNER -->
+    <section id="page-planner" class="page active">
+      <header class="page-header">
+        <div>
+          <p class="page-label">Monthly Overview</p>
+          <h1 class="page-title" id="current-month-title">—</h1>
+        </div>
+        <button class="btn-primary" id="save-month-btn">Save Month</button>
+      </header>
+
+      <div class="card income-card">
+        <div class="card-header">
+          <h2>Gross Income</h2>
+          <span class="tag">This Month</span>
+        </div>
+        <div class="income-input-row">
+          <span class="currency-symbol">$</span>
+          <input type="number" id="gross-income" placeholder="0.00" class="income-input" />
+          <span class="currency-label">CAD</span>
+        </div>
+        <button class="btn-calc" id="calc-btn">Calculate Net Income →</button>
+      </div>
+
+      <div class="card tax-card hidden" id="tax-card">
+        <div class="card-header">
+          <h2>Quebec Tax Breakdown</h2>
+          <span class="tag tax-tag">2025 Rates</span>
+        </div>
+        <div class="tax-grid">
+          <div class="tax-row">
+            <span class="tax-label">Federal Income Tax</span>
+            <span class="tax-amount negative" id="fed-tax">-$0.00</span>
+          </div>
+          <div class="tax-row">
+            <span class="tax-label">Quebec Provincial Tax</span>
+            <span class="tax-amount negative" id="prov-tax">-$0.00</span>
+          </div>
+          <div class="tax-row">
+            <span class="tax-label">CPP / QPP Contributions</span>
+            <span class="tax-amount negative" id="cpp">-$0.00</span>
+          </div>
+          <div class="tax-row">
+            <span class="tax-label">EI Premiums</span>
+            <span class="tax-amount negative" id="ei">-$0.00</span>
+          </div>
+          <div class="tax-divider"></div>
+          <div class="tax-row net-row">
+            <span class="tax-label">Net Take-Home</span>
+            <span class="tax-amount positive" id="net-income">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card expenses-card hidden" id="expenses-section">
+        <div class="card-header">
+          <h2>Expenses</h2>
+          <button class="btn-add" id="add-expense-btn">+ Add Expense</button>
+        </div>
+        <div class="expense-categories" id="expense-list"></div>
+
+        <div id="add-expense-form" class="add-form hidden">
+          <div class="form-row">
+            <input type="text" id="expense-name" placeholder="Expense name (e.g. Rent)" class="form-input" />
+            <input type="number" id="expense-amount" placeholder="Amount $" class="form-input small" />
+          </div>
+          <select id="expense-category" class="form-select">
+            <option value="housing">🏠 Housing</option>
+            <option value="transport">🚗 Transport</option>
+            <option value="food">🍔 Food</option>
+            <option value="health">❤️ Health</option>
+            <option value="entertainment">🎮 Entertainment</option>
+            <option value="savings">💰 Savings</option>
+            <option value="education">📚 Education</option>
+            <option value="clothing">👕 Clothing</option>
+            <option value="subscriptions">📱 Subscriptions</option>
+            <option value="other">📦 Other</option>
+          </select>
+
+          <div class="tag-input-section">
+            <label class="form-label">Tags <span class="form-label-sub">optional — press Enter to add</span></label>
+            <div class="tag-input-row" id="tag-input-row">
+              <div class="tags-selected" id="tags-selected"></div>
+              <input type="text" id="tag-input" placeholder="Type a tag…" class="tag-text-input" />
+            </div>
+            <div class="tag-presets">
+              <span class="preset-tag" data-tag="recurring">recurring</span>
+              <span class="preset-tag" data-tag="necessity">necessity</span>
+              <span class="preset-tag" data-tag="want">want</span>
+              <span class="preset-tag" data-tag="one-time">one-time</span>
+              <span class="preset-tag" data-tag="work">work</span>
+              <span class="preset-tag" data-tag="family">family</span>
+              <span class="preset-tag" data-tag="variable">variable</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-primary" id="confirm-expense">Add Expense</button>
+            <button class="btn-ghost" id="cancel-expense">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALLOCATION -->
+      <div class="card hidden" id="allocation-section">
+        <div class="card-header">
+          <h2>Money Allocation</h2>
+          <button class="btn-add" id="add-bucket-btn">+ Add Bucket</button>
+        </div>
+        <p class="alloc-subtitle">Choose where your remaining money goes. Toggle, rename, or remove any bucket.</p>
+        <div id="bucket-list" class="bucket-list"></div>
+        <div id="pct-warning" class="pct-warning hidden">⚠️ Active buckets exceed 100% — reduce some percentages.</div>
+
+        <div id="add-bucket-form" class="add-form hidden" style="margin-top:14px">
+          <div class="form-row">
+            <input type="text" id="bucket-name" placeholder="Bucket name" class="form-input" />
+            <input type="number" id="bucket-pct" placeholder="%" class="form-input small" />
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" id="confirm-bucket">Add</button>
+            <button class="btn-ghost" id="cancel-bucket">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUMMARY -->
+      <div class="card summary-card hidden" id="summary-section">
+        <div class="card-header"><h2>Budget Summary</h2></div>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Net Income</span>
+            <span class="summary-value green" id="sum-net">$0</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Expenses</span>
+            <span class="summary-value red" id="sum-expenses">$0</span>
+          </div>
+          <div class="summary-item highlight">
+            <span class="summary-label">Remaining</span>
+            <span class="summary-value" id="sum-remaining">$0</span>
+          </div>
+        </div>
+        <div class="alloc-results" id="alloc-results"></div>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section id="page-charts" class="page hidden">
+      <header class="page-header">
+        <div>
+          <p class="page-label">Visual Breakdown</p>
+          <h1 class="page-title">Charts</h1>
+        </div>
+      </header>
+      <div id="charts-empty" class="empty-state">
+        <div class="empty-icon">📊</div>
+        <p>Save at least one month to see your charts.</p>
+      </div>
+      <div id="charts-content" class="hidden">
+        <div class="charts-row">
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2>Expenses by Category</h2>
+            </div>
+            <select id="donut-month-select" class="form-select chart-select"></select>
+            <div class="donut-wrap">
+              <canvas id="donutChart"></canvas>
+            </div>
+            <div class="donut-legend" id="donut-legend"></div>
+          </div>
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2>Income vs Expenses</h2>
+            </div>
+            <select id="bar-month-select" class="form-select chart-select"></select>
+            <div class="chart-wrap">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="card chart-card-full">
+          <div class="card-header">
+            <h2>Month-over-Month</h2>
+            <span class="tag">All Saved Months</span>
+          </div>
+          <div class="chart-wrap-wide">
+            <canvas id="lineChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="page-history" class="page hidden">
+      <header class="page-header">
+        <div>
+          <p class="page-label">Financial Records</p>
+          <h1 class="page-title">History</h1>
+        </div>
+        <button class="btn-ghost" id="clear-history-btn">Clear All</button>
+      </header>
+      <div id="history-empty" class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>No months saved yet.</p>
+      </div>
+      <div id="history-container" class="history-grid"></div>
+    </section>
+
+  </main>
+  <script src="js/app.js"></script>
+</body>
+</html>
